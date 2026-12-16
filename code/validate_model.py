@@ -125,7 +125,7 @@ E_home_m = rb['n'][0] * HOME[0] * VKTP * KWH[0] * LOSS / 1e9; E_swap_m = rb['n']
 home_ldv = E[1] * HOME[1] + E[2] * HOME[2]
 assigned = [home_ldv * L1S + E_home_m, home_ldv * (1 - L1S), nonhome * .6, nonhome * .4, E[3] + E[4] + E[5], E_swap_m]
 deliv = [c['l1'] * KW['l1'] * 8760 * UTIL[0] / 1e9, c['l2'] * KW['l2'] * 8760 * UTIL[1] / 1e9, c['ac'] * KW['ac'] * 8760 * UTIL[2] / 1e9,
-         c['dc'] * KW['dc'] * 8760 * UTIL[3] / 1e9, c['dep'] * KW['dep'] * 8760 * UTIL[4] / 1e9, c['sw'] * SWAP[2] * SWAP[0] * SWAP[1] / 1e9]
+         c['dc'] * KW['dc'] * 8760 * UTIL[3] / 1e9, c['dep'] * KW['dep'] * 8760 * UTIL[4] / 1e9, c['sw'] * SWAP[2] * SWAP[0] * SWAP[1] * LOSS / 1e9]
 for k in range(6):
     chk(f'deliv {k}', deliv[k], dc_.cell(row=16 + k, column=5).value, 1e-5); chk(f'assigned {k}', assigned[k], dc_.cell(row=16 + k, column=6).value, 1e-5)
     chk(f'headroom {k}', deliv[k] / assigned[k], dc_.cell(row=16 + k, column=7).value, 1e-5)
@@ -156,7 +156,7 @@ def gamma_refit(fac):
     own60 = g2 * np.exp(a2 * np.exp(b2 * gdp[2060])); own24 = g2 * np.exp(a2 * np.exp(b2 * gdp[2024]))
     f60 = base[2024] * own60 * pop[2060] / (own24 * pop[2024])
     return f60 / fleet['B'][2060]
-sh_lo = [1 / (1 + np.exp(-KK[i] * (2060 - (T50[i] + 5)))) for i in range(6)]; sh_hi = [1 / (1 + np.exp(-KK[i] * (2060 - (T50[i] - 5)))) for i in range(6)]
+sh_lo = [1 / (1 + np.exp(-KK[i] * (2060 - (T50[i] - 5)))) for i in range(6)]; sh_hi = [1 / (1 + np.exp(-KK[i] * (2060 - (T50[i] + 5)))) for i in range(6)]   # row 106 = -5 yr (earlier), row 107 = +5 yr (later)
 perts = [(tcap_pert(fleet_f=gamma_refit(.75)), tcap_pert(fleet_f=gamma_refit(1.25))), (tcap_pert(capex_f=.7), tcap_pert(capex_f=1.3)), (tcap_pert(grid_f=.5), tcap_pert(grid_f=1.5)),
          (tcap_pert(sh=sh_lo), tcap_pert(sh=sh_hi)), (tcap_pert(dc_f=.5), tcap_pert(dc_f=1.5)), (tcap_pert(home_f=.5), tcap_pert(home_f=1.5)), (base_t, base_t), (base_t, base_t)]
 for (lo, hi), r in zip(perts, lay['SENS_LOW_ROWS']):

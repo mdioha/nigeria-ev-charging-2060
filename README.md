@@ -55,3 +55,17 @@ GDP: World Bank WDI, GDP in constant 2015 US$ (`NY.GDP.MKTP.KD`). Population: UN
 (1 January). Charging parameters: see `raw_data/parameter_dictionary.csv` (74 inputs with value, unit, source, locator
 and type). Source data remain subject to their publishers' terms; the code in this repository is released under the MIT
 licence.
+
+## Change log
+
+**15 December 2026 (second revision, R2.1).** Workbook and code updated together; no headline result changes.
+* `Delivery check`: battery-swap deliverable energy is now expressed on the at-wall basis (× `Assumptions!B61`), making it
+  comparable with assigned at-wall energy (Scenario B swap headroom 5.22 → 5.69); a class-level private-car Level 1 socket
+  check is added in rows 34–41.
+* `Load profile`: columns D and F normalised so each sums to exactly 1 (managed-generation values move by < 0.003%).
+* `Sensitivity`: the two t₅₀ rows are ordered −5 yr then +5 yr like every other perturbation; Figure 10 colours follow.
+* `Validation`: quarter-dated NBS anchors (Q3 2017, Q1 2018) are compared with interpolated model values.
+* Documentation cells: GDP indicator link (`Assumptions!F46`), composition note (10.5 cars per bus), provenance locators,
+  VKT provenance labels; `code/figures/fig04_annual_twh.py` labels the 36 TWh benchmark as 2024 grid injection.
+* `raw_data/authoritative_workbook_R2.xlsx` and `raw_data/workbook_format.json` regenerated; `validate_model.py` follows the
+  swap and t₅₀ changes (2,830 checks, 0 failures).

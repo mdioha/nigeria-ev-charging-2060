@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 monte_carlo.py -- surrogate Monte Carlo uncertainty analysis of 2060 Scenario B net build-out CAPEX
-(Section 4.6, Table 8 and Figure 11 of the paper).
+(Section 4.6, Table 9 and Figure 11 of the paper).
 
 Method (additive response surface, as specified on the workbook's Sensitivity sheet, rows 118-131):
   * six inputs are varied jointly: saturation ceiling gamma (+/-25%, with alpha/beta refit), charger CAPEX per port

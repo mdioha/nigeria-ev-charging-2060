@@ -137,6 +137,10 @@ for scen, col in (('A', 'C'), ('B', 'D'), ('C', 'E')):                          
 va = sheet('Validation')
 for r, y in zip(range(5, 12), (2010, 2017, 2018, 2018, 2018, 2020, 2023)):          # anchor/estimate points (values are static inputs)
     va[f'D{r}'] = f"={FP}!J{fp_row(y)}"; va[f'E{r}'] = f'=IF(D{r}="","",D{r}/B{r})'; va[f'F{r}'] = f"={FP}!D{fp_row(y)}"
+# quarter-dated NBS anchors (Q3 2017, Q1 2018): comparators interpolated linearly between annual model values
+va['D7'] = f"=0.25*{FP}!J{fp_row(2017)}+0.75*{FP}!J{fp_row(2018)}"; va['F7'] = f"=0.25*{FP}!D{fp_row(2017)}+0.75*{FP}!D{fp_row(2018)}"
+va['D8'] = f"=0.75*{FP}!J{fp_row(2018)}+0.25*{FP}!J{fp_row(2019)}"; va['F8'] = f"=0.75*{FP}!D{fp_row(2018)}+0.25*{FP}!D{fp_row(2019)}"
+va['G7'] = 'Comparators linearly interpolated between annual model values for quarter-dated anchors.'
 va['B13'] = f"={FP}!B11"; va['B14'] = f"={FP}!B12"
 for k, col in enumerate('CDE'):
     va[f'B{17+k}'] = f"={FP}!{col}{fp_row(2060)}"; va[f'C{17+k}'] = f"=B{17+k}*1000/{GP}!D55"
@@ -227,8 +231,18 @@ for k, scen in enumerate('ABC'):
         if kw:
             dc[f'C{r}'] = f'=Assumptions!{kw}'; dc[f'D{r}'] = f'=Assumptions!{ut}'; dc[f'E{r}'] = f'=B{r}*C{r}*8760*D{r}/1000000000'
         else:                                                                       # battery swap: kWh per swap x max swaps/day x days
-            dc[f'C{r}'] = '=Assumptions!$B$69'; dc[f'D{r}'] = '=Assumptions!$B$72'; dc[f'E{r}'] = f'=B{r}*D{r}*C{r}*Assumptions!$B$71/1000000000'
+            dc[f'C{r}'] = '=Assumptions!$B$69'; dc[f'D{r}'] = '=Assumptions!$B$72'; dc[f'E{r}'] = f'=B{r}*D{r}*C{r}*Assumptions!$B$71*Assumptions!$B$61/1000000000'   # battery-side kWh x at-wall uplift
         dc[f'F{r}'] = assigned; dc[f'G{r}'] = f'=E{r}/F{r}'
+# class-level check: a dedicated private-car Level 1 socket (the pooled Home L1 ratio includes motorcycle sockets)
+dc['A34'] = 'Class-level check: dedicated private-car Level 1 socket, 2060 Scenario B (addresses pooled-ratio concealment)'
+for j, h in enumerate(['Item', 'Value', 'Unit', 'Formula basis']): dc[f'{L(1+j)}35'] = h
+dc['A36'] = 'Energy deliverable per socket per year'; dc['B36'] = '=Assumptions!$B$54*8760*Assumptions!$B$75'; dc['C36'] = 'kWh/yr'; dc['D36'] = 'Rated kW x 8,760 h x max utilisation'
+dc['A37'] = 'At-wall energy required per home-charged private car, baseline'; dc['B37'] = '=Assumptions!$B$7*Assumptions!$C$7*Assumptions!$B$61'; dc['C37'] = 'kWh/yr'; dc['D37'] = 'VKT x kWh/km x uplift'
+dc['A38'] = 'Headroom, baseline'; dc['B38'] = '=B36/B37'; dc['C38'] = 'x'
+dc['A39'] = 'At-wall energy required per car at +30% VKT'; dc['B39'] = '=B37*1.3'; dc['C39'] = 'kWh/yr'; dc['D39'] = 'VKT sensitivity case'
+dc['A40'] = 'Headroom at +30% VKT'; dc['B40'] = '=B36/B39'; dc['C40'] = 'x'
+dc['D40'] = 'Below 1 indicates that a single 2.3 kW socket cannot deliver the annual energy; remedy is a higher Level 2 share (Assumptions!B51), not more sockets'
+dc['A41'] = 'Note'; dc['B41'] = 'The pooled Home L1 ratio above includes motorcycle sockets, whose spare capacity cannot serve cars; this row reports the car-only balance. Numbers quoted in Section 4.6 of the paper.'
 
 # ---------------------------------------------------------------- Sensitivity ---------------------------------------
 s = sheet('Sensitivity')
@@ -269,8 +283,9 @@ for col, fac in (('B', 0.75), ('C', 1.25)):                                     
     s[f'{col}87'] = f'={col}86/(SUM($B$4:$B$9))'
 for i in range(6):                                                                  # t50 shift helpers (rows 90-95)
     s[f'B{90+i}'] = f'=1/(1+EXP(-$C${65+i}*(2060-($B${65+i}+5))))'; s[f'C{90+i}'] = f'=1/(1+EXP(-$C${65+i}*(2060-($B${65+i}-5))))'
+# t50 row: -5 yr (earlier, C helpers) first, +5 yr (later, B helpers) second, consistent with the other rows
 PERT = [(chain(fleet_factor='$B$87'), chain(fleet_factor='$C$87')), (chain(capex_f='0.7'), chain(capex_f='1.3')), (chain(grid_f='0.5'), chain(grid_f='1.5')),
-        (chain(share_expr=[f'$B${90+i}' for i in range(6)]), chain(share_expr=[f'$C${90+i}' for i in range(6)])), (chain(dc_f='0.5'), chain(dc_f='1.5')),
+        (chain(share_expr=[f'$C${90+i}' for i in range(6)]), chain(share_expr=[f'$B${90+i}' for i in range(6)])), (chain(dc_f='0.5'), chain(dc_f='1.5')),
         (chain(home_f='0.5'), chain(home_f='1.5')), (chain(), chain()), (chain(), chain())]   # VKT and kWh/km: no effect on CAPEX by construction
 LOW_ROWS = []
 for k, (lo, hi) in enumerate(PERT):
