@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parents[2]
 WB = Path(os.environ.get('MASTER_XLSX', ROOT / 'workbook' / 'Nigeria_EV_Charging_Master_R2.xlsx'))
 OUT = Path(os.environ.get('FIG_OUT', ROOT / 'figures')); OUT.mkdir(exist_ok=True)
-plt.rcParams.update({'font.size': 11, 'axes.spines.top': False, 'axes.spines.right': False, 'figure.dpi': 300})
+plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11, 'axes.spines.top': False, 'axes.spines.right': False, 'figure.dpi': 300})
 COL = {'A': '#d62728', 'B': '#1f77b4', 'C': '#2ca02c'}                      # scenario colours
 CLS = ['Motorcycle', 'Private car', 'LCV', 'HGV', 'Light bus', 'Coach']; CCOL = ['#9467bd', '#1f77b4', '#ff7f0e', '#d62728', '#2ca02c', '#8c564b']
 YEARS = list(range(2010, 2061)); RY = np.arange(2025, 2061)

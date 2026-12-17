@@ -28,7 +28,7 @@ KW = dict(l1=a['B54'].value, l2=a['C35'].value, ac=a['C36'].value, dc=a['C37'].v
 DIV = dict(l1=a['B55'].value, l2=a['D35'].value, ac=a['D36'].value, dc=a['D37'].value, dep=a['D38'].value, sw=a['D39'].value)
 GRID = a['B43'].value; L1S = a['B51'].value; MOTL1 = a['B56'].value; GROSS = a['B59'].value; LOSS = a['B61'].value; COINC = a['B62'].value
 V2G = (a['B64'].value, a['B65'].value, a['B66'].value); SWAP = (a['B69'].value, a['B71'].value, a['B72'].value)
-UTIL = [a[f'B{r}'].value for r in range(75, 80)]; ELAS = a['B85'].value; VKTP, VKTC = a['B88'].value, a['B89'].value; FORCE = a['B92'].value
+ACSH = a['B57'].value; UTIL = [a[f'B{r}'].value for r in range(75, 80)]; ELAS = a['B85'].value; VKTP, VKTC = a['B88'].value, a['B89'].value; FORCE = a['B92'].value
 chk('Motorcycle VKT formula', HOME[0] * VKTP + (1 - HOME[0]) * VKTC, VKT[0])
 
 # ---------------- Gompertz fit (linearised OLS, as LINEST) -----------------
@@ -109,7 +109,7 @@ for s in 'ABC':
 prof = PROF
 rb = RES[('B', 2060)]; E = [rb['n'][i] * VKT[i] * KWH[i] * LOSS / 1e9 for i in range(6)]; Etot = sum(E)
 home_e = E[1] * HOME[1] + E[2] * HOME[2] + E[0] * HOME[0] * VKTP / VKT[0]; nonhome = E[1] * (1 - HOME[1]) + E[2] * (1 - HOME[2])
-w = np.array([home_e, nonhome * .6, nonhome * .4, E[3] + E[4] + E[5], E[0] * (1 - HOME[0]) * VKTC / VKT[0]]) / Etot
+w = np.array([home_e, nonhome * ACSH, nonhome * (1 - ACSH), E[3] + E[4] + E[5], E[0] * (1 - HOME[0]) * VKTC / VKT[0]]) / Etot
 agg = prof @ w; LF_py = agg.mean() / agg.max(); chk('LF', LF_py, lp['B32'].value)
 for i in range(5): chk(f'LP weight {i}', w[i], lp.cell(row=30, column=2 + i).value)
 
@@ -178,6 +178,25 @@ for col, v in (('B', VKT), ('C', [x if i != 1 else 17000 for i, x in enumerate(V
 
 hgv20 = twh_of(VKT) - rb['n'][3] * (1 - .2 / evshare(3, 2060)) * VKT[3] * KWH[3] * LOSS / 1e9
 chk('HGV 20% TWh', hgv20, sn['B159'].value, 1e-6); chk('HGV 20% GW', hgv20 * GROSS * 1000 / 8760 / LF60, sn['B160'].value, 1e-6)
+
+# Mix-consistent load factor for the sensitivity cases (rows 163-206): segment energies -> hourly load -> LF -> gross peak
+def seg_lf(v, hgv_share=None):
+    n = list(rb['n']);
+    if hgv_share is not None: n[3] = n[3] * hgv_share / evshare(3, 2060)
+    Ec = [n[i] * v[i] * KWH[i] * LOSS / 1e9 for i in range(6)]
+    home_c = Ec[1] * HOME[1] + Ec[2] * HOME[2] + Ec[0] * HOME[0] * VKTP / VKT[0]; nh = Ec[1] * (1 - HOME[1]) + Ec[2] * (1 - HOME[2])
+    segs = np.array([home_c, nh * ACSH, nh * (1 - ACSH), Ec[3] + Ec[4] + Ec[5], Ec[0] * (1 - HOME[0]) * VKTC / VKT[0]])
+    hourly = prof @ segs; return sum(Ec), segs, hourly, hourly.mean() / hourly.max()
+MIX = (('B', VKT, None), ('C', [x if i != 1 else 17000 for i, x in enumerate(VKT)], None), ('D', [7000, 17000, 30000, 33500, 30000, 45000], None), ('E', VKT, .2), ('F', VKT, .95))
+for col, v, hs in MIX:
+    tot, segs, hourly, lf = seg_lf(v, hs)
+    chk(f'mix {col} total TWh', tot, sn[f'{col}171'].value, 1e-6)
+    for k in range(5): chk(f'mix {col} segment {k}', segs[k], sn[f'{col}{174 + k}'].value, 1e-6)
+    for h in range(24): chk(f'mix {col} hour {h}', hourly[h], sn[f'{col}{181 + h}'].value, 1e-6)
+    chk(f'mix {col} LF', lf, sn[f'{col}205'].value, 1e-6); chk(f'mix {col} GW', tot * GROSS * 1000 / 8760 / lf, sn[f'{col}206'].value, 1e-6)
+chk('mix central equals Scenario B 2060 LF', seg_lf(VKT)[3], LF60, 1e-9); chk('mix central equals Results U 2060', sn['B206'].value, rb['disp'], 1e-6)
+for col in 'BCD': chk(f'mix {col} row 161 link', sn[f'{col}161'].value, sn[f'{col}206'].value, 1e-9)
+chk('HGV 20% TWh equals mix E', sn['B159'].value, sn['E171'].value, 1e-6)
 # Full-electrification normalization check (toggle-independent).
 full_n = [rb['fleet'] * shares[i] for i in range(6)]
 chk('100% EV stock equals fleet', sum(full_n), rb['fleet'], 1e-12)
