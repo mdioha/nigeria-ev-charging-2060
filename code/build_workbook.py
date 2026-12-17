@@ -159,8 +159,8 @@ for h in range(24):
     r = 5 + h; lp[f'A{r}'] = h; lp[f'G{r}'] = f'=SUMPRODUCT(B{r}:F{r},$B$30:$F$30)'
 for c in 'BCDEF': lp[f'{c}29'] = f'=SUM({c}5:{c}28)'
 lp['B30'] = '=(B37*Assumptions!$D$7+B38*Assumptions!$D$8+B36*Assumptions!$D$6*Assumptions!$B$88/Assumptions!$B$6)/$B$42'   # home segment weight
-lp['C30'] = '=((B37*(1-Assumptions!$D$7)+B38*(1-Assumptions!$D$8))*0.6)/$B$42'                                             # workplace / public AC
-lp['D30'] = '=((B37*(1-Assumptions!$D$7)+B38*(1-Assumptions!$D$8))*0.4)/$B$42'                                             # public DC fast
+lp['C30'] = '=((B37*(1-Assumptions!$D$7)+B38*(1-Assumptions!$D$8))*Assumptions!$B$57)/$B$42'                                             # workplace / public AC
+lp['D30'] = '=((B37*(1-Assumptions!$D$7)+B38*(1-Assumptions!$D$8))*(1-Assumptions!$B$57))/$B$42'                                             # public DC fast
 lp['E30'] = '=(B39+B40+B41)/$B$42'                                                                                          # depot
 lp['F30'] = '=B36*(1-Assumptions!$D$6)*Assumptions!$B$89/Assumptions!$B$6/$B$42'                                            # battery swap
 lp['B32'] = '=AVERAGE(G5:G28)/MAX(G5:G28)'; lp['B33'] = '=INDEX(A5:A28,MATCH(MAX(G5:G28),G5:G28,0))'
@@ -178,8 +178,8 @@ for y in range(2025, 2061):
     E = lambda col, i: f"{RB_}!{col}{r}*Assumptions!$B${6+i}*Assumptions!$C${6+i}*Assumptions!$B$61"          # class energy (any unit; weights are ratios)
     tot = '(' + '+'.join(E(col, i) for i, col in enumerate('CDEFGH')) + ')'
     lp[f'{c}45'] = f'=({E("D",1)}*Assumptions!$D$7+{E("E",2)}*Assumptions!$D$8+{E("C",0)}*Assumptions!$D$6*Assumptions!$B$88/Assumptions!$B$6)/{tot}'
-    lp[f'{c}46'] = f'=(({E("D",1)}*(1-Assumptions!$D$7)+{E("E",2)}*(1-Assumptions!$D$8))*0.6)/{tot}'
-    lp[f'{c}47'] = f'=(({E("D",1)}*(1-Assumptions!$D$7)+{E("E",2)}*(1-Assumptions!$D$8))*0.4)/{tot}'
+    lp[f'{c}46'] = f'=(({E("D",1)}*(1-Assumptions!$D$7)+{E("E",2)}*(1-Assumptions!$D$8))*Assumptions!$B$57)/{tot}'
+    lp[f'{c}47'] = f'=(({E("D",1)}*(1-Assumptions!$D$7)+{E("E",2)}*(1-Assumptions!$D$8))*(1-Assumptions!$B$57))/{tot}'
     lp[f'{c}48'] = f'=({E("F",3)}+{E("G",4)}+{E("H",5)})/{tot}'
     lp[f'{c}49'] = f'={E("C",0)}*(1-Assumptions!$D$6)*Assumptions!$B$89/Assumptions!$B$6/{tot}'
     for h in range(24): lp[f'{c}{50+h}'] = f'=$B{5+h}*{c}$45+$C{5+h}*{c}$46+$D{5+h}*{c}$47+$E{5+h}*{c}$48+$F{5+h}*{c}$49'   # plain formula: no array functions, evaluates in Excel and LibreOffice
@@ -224,7 +224,7 @@ for k, scen in enumerate('ABC'):
     dc[f'S{eb}'] = f"={sn}!C{R60}*(1-Assumptions!$D$6)*Assumptions!$B$89*Assumptions!$C$6*Assumptions!$B$61/1000000000"      # swap-served motorcycles
     home_ldv = f'($M${eb}*Assumptions!$D$7+$N${eb}*Assumptions!$D$8)'; nonhome = f'($M${eb}*(1-Assumptions!$D$7)+$N${eb}*(1-Assumptions!$D$8))'
     segs = [('L', '$B$54', '$B$75', f'={home_ldv}*Assumptions!$B$51+$R${eb}'), ('M', '$C$35', '$B$76', f'={home_ldv}*(1-Assumptions!$B$51)'),
-            ('N', '$C$36', '$B$77', f'={nonhome}*0.6'), ('O', '$C$37', '$B$78', f'={nonhome}*0.4'), ('P', '$C$38', '$B$79', f'=$O${eb}+$P${eb}+$Q${eb}'),
+            ('N', '$C$36', '$B$77', f'={nonhome}*Assumptions!$B$57'), ('O', '$C$37', '$B$78', f'={nonhome}*(1-Assumptions!$B$57)'), ('P', '$C$38', '$B$79', f'=$O${eb}+$P${eb}+$Q${eb}'),
             ('Q', None, None, f'=$S${eb}')]
     for j, (col, kw, ut, assigned) in enumerate(segs):
         r = row + 2 + j; dc[f'B{r}'] = f"={sn}!{col}{R60}"
@@ -319,7 +319,7 @@ for i, name in enumerate(['Motorcycle', 'Private car', 'Light commercial', 'Heav
 for j, h in enumerate(['Result', 'Central', 'Private-car VKT 17,000 km', 'Table 21.6 activity, all classes']): s[f'{L(1+j)}153'] = h
 s['A154'] = 'At-wall EV charging demand 2060 (TWh/yr)'
 s['A155'] = 'Change vs central'
-s['A156'] = 'Dispatched generation at the 2060 load factor (GW)'
+s['A156'] = 'Gross managed EV peak at the FIXED baseline 2060 load factor (GW; comparison only, see row 161)'
 s['A157'] = 'Dedicated private-car Level 1 socket headroom (x)'
 for col in 'BCD':
     s[f'{col}154'] = f'=SUMPRODUCT($B$4:$B$9,$B$10:$B$15,{col}147:{col}152,Assumptions!$C$6:$C$11)*1000000*Assumptions!$B$61/1000000000'
@@ -327,7 +327,39 @@ for col in 'BCD':
     s[f'{col}156'] = f'={col}154*Assumptions!$B$59*1000/8760/Assumptions!$B$60'
     s[f'{col}157'] = f"='Delivery check'!$B$36/({col}148*Assumptions!$C$7*Assumptions!$B$61)"
 s['A159'] = 'At-wall demand 2060 with HGV battery-electric share 20% instead of 80% (TWh/yr)'; s['B159'] = '=B154-$B$7*1000000*($B$13-0.2)*Assumptions!$B$9*Assumptions!$C$9*Assumptions!$B$61/1000000000'
-s['A160'] = 'Dispatched generation at the 2060 load factor, HGV share 20% (GW)'; s['B160'] = '=B159*Assumptions!$B$59*1000/8760/Assumptions!$B$60'
+s['A160'] = 'Gross managed EV peak, HGV share 20%, at the FIXED baseline 2060 load factor (GW; comparison only, see row 204)'; s['B160'] = '=B159*Assumptions!$B$59*1000/8760/Assumptions!$B$60'
+s['A161'] = 'Gross managed EV peak, mix-consistent load factor (GW; rows 163-206)'
+for col in 'BCD': s[f'{col}161'] = f'={col}206'
+# ---- Mix-consistent load factor for the sensitivity cases: segment energies -> hourly load via Load profile -> LF -> peak
+s['A163'] = 'Mix-consistent load factor: each case\'s class energies are mapped to the five charging segments exactly as in Load profile row 30, the hourly profiles (Load profile B5:F28) are weighted by those energies, and LF = mean/max of the resulting hourly load'
+for j, h in enumerate(['Class energy 2060 (TWh/yr)', 'Central', 'Private-car VKT 17,000 km', 'Table 21.6 activity, all classes', 'HGV battery-electric share 20%', 'HGV battery-electric share 95%']): s[f'{L(1+j)}164'] = h
+CASES = [('B', 'B', None), ('C', 'C', None), ('D', 'D', None), ('E', 'B', '0.2'), ('F', 'B', '0.95')]   # (column, VKT column in rows 147-152, HGV share override)
+for i, name in enumerate(['Motorcycle', 'Private car', 'Light commercial', 'Heavy goods', 'Light bus', 'Coach']):
+    r = 165 + i; s[f'A{r}'] = name
+    for col, vcol, hgv in CASES:
+        share = hgv if (i == 3 and hgv) else f'$B${10+i}'
+        s[f'{col}{r}'] = f'=$B${4+i}*1000000*{share}*{vcol}{147+i}*Assumptions!$C${6+i}*Assumptions!$B$61/1000000000'
+s['A171'] = 'Total (TWh/yr)'
+for col, _, _ in CASES: s[f'{col}171'] = f'=SUM({col}165:{col}170)'
+s['A173'] = 'Segment energy (TWh/yr)'
+segs = [('Home (L1+L2)', '={c}166*Assumptions!$D$7+{c}167*Assumptions!$D$8+{c}165*Assumptions!$D$6*Assumptions!$B$88/Assumptions!$B$6'),
+        ('Workplace/public AC', '=({c}166*(1-Assumptions!$D$7)+{c}167*(1-Assumptions!$D$8))*Assumptions!$B$57'),
+        ('Public DC fast', '=({c}166*(1-Assumptions!$D$7)+{c}167*(1-Assumptions!$D$8))*(1-Assumptions!$B$57)'),
+        ('Depot HD', '={c}168+{c}169+{c}170'),
+        ('Battery swap', '={c}165*(1-Assumptions!$D$6)*Assumptions!$B$89/Assumptions!$B$6')]
+for k, (name, f) in enumerate(segs):
+    r = 174 + k; s[f'A{r}'] = name
+    for col, _, _ in CASES: s[f'{col}{r}'] = f.format(c=col)
+s['A180'] = 'Hourly load (TWh-weighted share; hour starting)'
+for h in range(24):
+    r = 181 + h; s[f'A{r}'] = h
+    for col, _, _ in CASES:
+        s[f'{col}{r}'] = f"='Load profile'!$B${5+h}*{col}$174+'Load profile'!$C${5+h}*{col}$175+'Load profile'!$D${5+h}*{col}$176+'Load profile'!$E${5+h}*{col}$177+'Load profile'!$F${5+h}*{col}$178"
+s['A205'] = 'Load factor LF = mean hourly load / max hourly load'
+s['A206'] = 'Gross managed EV peak = TWh x Assumptions!B59 x 1000 / 8760 / LF (GW)'
+for col, _, _ in CASES:
+    s[f'{col}205'] = f'=AVERAGE({col}181:{col}204)/MAX({col}181:{col}204)'
+    s[f'{col}206'] = f'={col}171*Assumptions!$B$59*1000/8760/{col}205'
 s['A158'] = ('Note: charger counts and CAPEX are unchanged by construction (fixed EVs-per-charger ratios); the activity set changes energy, dispatched '
              'generation and throughput headroom only. Table 21.6 reduces private-car activity to offset under-representation of little-used vehicles '
              'in the survey and balances other classes against Lagos UITP/UATP data and fuel sales.')

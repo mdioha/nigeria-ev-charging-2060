@@ -10,13 +10,14 @@ figure in the paper can be regenerated from this repository.
 |---|---|
 | `code/build_workbook.py` | Rebuilds the supplementary workbook from scratch. **Every formula in the workbook is written here**; labels and input values come from `code/workbook_static.py`, the GDP/population series from `raw_data/macro_inputs_NGA.csv`, the parameter provenance table from `raw_data/parameter_dictionary.csv`, and formatting from `raw_data/workbook_format.json`. |
 | `code/verify_workbook.py` | Compares the rebuilt workbook with the authoritative file cell by cell (values, formulas, number formats, fonts, fills, merged cells, column widths, row heights). Expected result: `differences: 0`. |
-| `code/validate_model.py` | Independent re-implementation of the whole model in Python; recomputes 2,830 cells from the inputs (including the year-specific load factor, the anchored Scenario B asymptote and the throughput-constrained sensitivity) and compares them with the workbook. Expected result: `Failures: 0`. |
+| `code/validate_model.py` | Independent re-implementation of the whole model in Python; recomputes 3,009 cells from the inputs (including the year-specific load factor, the anchored Scenario B asymptote and the throughput-constrained sensitivity) and compares them with the workbook. Expected result: `Failures: 0`. |
 | `code/monte_carlo.py` | The surrogate Monte Carlo analysis of Section 4.6 (5,000 draws, seed 42). Writes `outputs/monte_carlo_draws.csv` and `outputs/monte_carlo_summary.csv`. |
 | `code/figures/fig01_…py` – `fig11_…py` | One standalone script per figure in the paper; `common.py` holds the shared workbook access. |
 | `code/data_vintage_sensitivity.py`, `code/Gompertz_Fit.py` | Sensitivity of the central case to GDP/population data vintage; nonlinear cross-check of the Gompertz fit. |
 | `raw_data/` | Input extracts with sources and retrieval dates; the authoritative workbook used for verification. |
 | `workbook/` | The rebuilt (and recalculated) supplementary workbook. |
-| `figures/` | Figures 1–11 (PNG 300 dpi and SVG). |
+| `figures/` | Figures 1–11 (PNG 300 dpi and SVG), identical to the figures embedded in the manuscript. |
+| `CITATION.cff`, `SHA256SUMS.txt` | Citation metadata; SHA-256 checksums of every tracked file at the pinned commit. |
 
 ## Reproduce everything
 
@@ -43,8 +44,8 @@ motorisation model driven by real income and population, fitted to the anchors a
 (central case; anchoring the fitted curve to the bridged 2024 fleet multiplies it by 1.23, so its effective asymptote is about
 368 vehicles per 1,000 rather than the nominal γ = 300), **C** growth declining to population growth plus income elasticity ×
 GDP-per-capita growth (lower bound). The managed-charging load factor is computed for each year from that year's charging mix. Class-specific logistic EV-adoption curves, vehicle-kilometres, energy intensities and charger ratios give
-annual charging electricity, charger and battery-swap counts, peak load, generation requirement and net first-installation
-capital. `Assumptions!B92 = 1` forces every class to 100% EV stock share in 2060 (the complete-electrification variant).
+annual charging electricity, charger and battery-swap counts, uncontrolled peak load, the gross managed EV peak (managed at-wall
+peak × a 1.20 delivery allowance; an assumed multiplier, not a firm-capacity estimate) and net first-installation capital. `Assumptions!B92 = 1` forces every class to 100% EV stock share in 2060 (the complete-electrification variant).
 
 Row/column positions used by the scripts are listed at the top of `code/build_workbook.py`.
 
@@ -52,11 +53,29 @@ Row/column positions used by the scripts are listed at the top of `code/build_wo
 
 Vehicle stock: National Bureau of Statistics (Nigeria) Road Transport Data; Cervigni et al. (2013), World Bank.
 GDP: World Bank WDI, GDP in constant 2015 US$ (`NY.GDP.MKTP.KD`). Population: UN World Population Prospects 2024
-(1 January). Charging parameters: see `raw_data/parameter_dictionary.csv` (74 inputs with value, unit, source, locator
+(1 January). Charging parameters: see `raw_data/parameter_dictionary.csv` (75 inputs with value, unit, source, locator
 and type). Source data remain subject to their publishers' terms; the code in this repository is released under the MIT
 licence.
 
 ## Change log
+
+**17 December 2026 (R2.3).** Mix-consistent load factors for the sensitivity cases, and terminology; central case, tables
+and Monte Carlo unchanged.
+* `Sensitivity` rows 163–206: for each activity/technology case (central; private-car VKT 17,000 km; full Table 21.6 set;
+  HGV share 20%; HGV share 95%) the class energies are mapped to the five charging segments exactly as in `Load profile`
+  row 30, the hourly profiles are re-weighted and the load factor recomputed. Gross managed EV peak: 126.3 (central),
+  107.9, 108.4, 73.8 and 141.0 GW. Rows 156 and 160 keep the fixed-baseline-LF values (96.5 / 97.8 / 89.4 GW) and are
+  labelled as comparisons only; row 161 links to the mix-consistent values.
+* `Assumptions!B57`: the 60% public-AC / 40% DC-fast split of non-home car/LCV energy is now a single named input, referenced
+  from `Load profile` (row 30, J46:AS47), `Delivery check` column F and the new block; previously a literal 0.6/0.4.
+* Labels: "Dispatched generation, smart" → "Gross managed EV peak incl. 20% delivery allowance" (Results column U, Summary
+  2060 row 8, Figure 6); `Assumptions!C59` note reworded.
+* `validate_model.py`: 3,009 checks, 0 failures. Figure scripts pin the DejaVu Sans font so that regenerated figures match the
+  manuscript; Figure 9 regenerated at 300 dpi.
+* Stale duplicates of `build_workbook.py`, `workbook_format.json` and the two workbook copies at the repository root (left from
+  the initial upload and never updated) removed; the code and workbook live only under `code/`, `raw_data/` and `workbook/`.
+* `raw_data/parameter_dictionary.csv`: VKT rows describe the class values as author-selected (simple means given); the grid-upgrade
+  row describes USD 450/kW as an independent screening assumption.
 
 **16 December 2026 (R2.2).** Two one-way sensitivities added to the `Sensitivity` sheet, both prompted by an independent audit;
 central case, tables and Monte Carlo unchanged.
