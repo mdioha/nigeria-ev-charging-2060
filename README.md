@@ -40,11 +40,11 @@ python3 code/figures/fig04_annual_twh.py          # or any other figure
 ## The model in brief
 
 Vehicle stock is projected 2010–2060 from three anchors (one estimated: the World Bank 2010 base year; two observed: NBS 2017 and 2018 counts) with an anchor-derived 2010-2018 growth rate used to bridge to 2024, under three
-scenarios: **A** constant growth at the World Bank (2013) implied rate (upper bound for 2060), **B** a Gompertz
+scenarios: **A** constant growth at the World Bank (2013) implied rate (high-growth scenario), **B** a Gompertz
 motorisation model driven by real income and population, fitted to the anchors and scaled to the common 2024 fleet
 (central case; anchoring the fitted curve to the bridged 2024 fleet multiplies it by 1.23, so its effective asymptote is about
 368 vehicles per 1,000 rather than the nominal γ = 300), **C** growth declining to population growth plus income elasticity ×
-GDP-per-capita growth (lower bound). The managed-charging load factor is computed for each year from that year's charging mix. Class-specific logistic EV-adoption curves, vehicle-kilometres, energy intensities and charger ratios give
+GDP-per-capita growth (low-growth scenario). The managed-charging load factor is computed for each year from that year's charging mix. Class-specific logistic EV-adoption curves, vehicle-kilometres, energy intensities and charger ratios give
 annual charging electricity, charger and battery-swap counts, uncontrolled peak load, the gross managed EV peak (managed at-wall
 peak × a 1.20 delivery allowance; an assumed multiplier, not a firm-capacity estimate) and net first-installation capital. `Assumptions!B92 = 1` forces every class to 100% EV stock share in 2060 (the complete-electrification variant).
 
@@ -59,6 +59,10 @@ and type). Source data remain subject to their publishers' terms; the code in th
 licence.
 
 ## Change log
+
+**16 December 2026 (R2.5).** Wording only; no value changes. Scenarios A and C are labelled high-growth and low-growth
+scenarios rather than upper and lower bounds (Figure 4 legend, `Fleet projections` A2/C17/E17, `Validation` A2/A17/A19, README);
+`Validation` A2 note corrected to ~15.3 M vehicles in 2018 (matching D9).
 
 **16 December 2026 (R2.4).** Documentation and source-note corrections from a further audit pass; no model result changes
 (verify 0 differences, validator 3,009 checks / 0 failures, Monte Carlo unchanged).
