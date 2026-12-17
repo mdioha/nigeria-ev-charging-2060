@@ -1,8 +1,8 @@
 """data_vintage_sensitivity.py -- Scenario B 2060 fleet under alternative GDP/population input vintages.
-Reproduces the independent audit's figures (60.22 M current-price refit; 97.56 M constant-2021-PPP refit) from the
-archived files in raw_data/, using the model logic: linearised Gompertz fit (gamma = 300) on the 2010/2017/2018
+Recomputes the Scenario B 2060 fleet under alternative input vintages (100.96 M with constant-2021-PPP GDP per capita;
+61.03 M with current-price PPP, a unit-mismatch diagnostic; 129.22 M on the archived higher GDP path) from the archived files in raw_data/, using the model logic: linearised Gompertz fit (gamma = 300) on the 2010/2017/2018
 observed anchors, projection at 2.5%/yr real GDP-per-capita growth, and scaling to the common 2024 fleet anchor.
-Usage: python3 data_vintage_sensitivity.py  (writes 6_audit_response/data_vintage_sensitivity.csv)"""
+Usage: python3 data_vintage_sensitivity.py  (writes outputs/data_vintage_sensitivity.csv)"""
 import csv, numpy as np
 from pathlib import Path
 PKG = Path(__file__).resolve().parents[1]; RD = PKG / 'raw_data'

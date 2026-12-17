@@ -75,7 +75,8 @@ and Monte Carlo unchanged.
 * Stale duplicates of `build_workbook.py`, `workbook_format.json` and the two workbook copies at the repository root (left from
   the initial upload and never updated) removed; the code and workbook live only under `code/`, `raw_data/` and `workbook/`.
 * `raw_data/parameter_dictionary.csv`: VKT rows describe the class values as author-selected (simple means given); the grid-upgrade
-  row describes USD 450/kW as an independent screening assumption.
+  row describes USD 450/kW as an independent screening assumption; the swap-ratio and charger-CAPEX rows cite sources that are
+  in the article's reference list (no dangling "Spiro, 2025" / "Nicholas (2019)").
 
 **16 December 2026 (R2.2).** Two one-way sensitivities added to the `Sensitivity` sheet, both prompted by an independent audit;
 central case, tables and Monte Carlo unchanged.
