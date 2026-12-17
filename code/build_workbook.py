@@ -287,6 +287,10 @@ for i in range(6):                                                              
 PERT = [(chain(fleet_factor='$B$87'), chain(fleet_factor='$C$87')), (chain(capex_f='0.7'), chain(capex_f='1.3')), (chain(grid_f='0.5'), chain(grid_f='1.5')),
         (chain(share_expr=[f'$C${90+i}' for i in range(6)]), chain(share_expr=[f'$B${90+i}' for i in range(6)])), (chain(dc_f='0.5'), chain(dc_f='1.5')),
         (chain(home_f='0.5'), chain(home_f='1.5')), (chain(), chain()), (chain(), chain())]   # VKT and kWh/km: no effect on CAPEX by construction
+# HGV battery-electric share in 2060 (central 80% from the S-curve): 20% = ETP 2.0 update pathway in which hydrogen dominates heavy trucking;
+# 95% = parity with the light-duty classes (no hydrogen). Hydrogen supply and refuelling are not costed, so the low case is not a like-for-like saving.
+HGV_SH = lambda v: [f'$B${10+i}' if i != 3 else v for i in range(6)]
+PERT.append((chain(share_expr=HGV_SH('0.2')), chain(share_expr=HGV_SH('0.95'))))
 LOW_ROWS = []
 for k, (lo, hi) in enumerate(PERT):
     r = 100 + 2 * k; LOW_ROWS.append(r)
@@ -306,6 +310,27 @@ s['A139'] = 'Additional charger CAPEX ($bn):'; s['B139'] = '=B138*Assumptions!$B
 s['A140'] = 'Additional grid CAPEX ($bn):'; s['B140'] = '=B138*Assumptions!$C$36*Assumptions!$D$36*Assumptions!$B$62*Assumptions!$B$43/1000000000'   # kW of new peak x USD/kW
 s['A141'] = 'Throughput-constrained CAPEX effect of +30% energy ($bn):'; s['B141'] = '=B139+B140'; s['C141'] = '=B141/$B$77'
 s['A142'] = 'Lowest headroom of the other segments at +30% energy (x):'; s['B142'] = "=MIN('Delivery check'!G16,'Delivery check'!G17,'Delivery check'!G19,'Delivery check'!G20,'Delivery check'!G21)/1.3"
+# Vehicle-activity sensitivity on energy (rows 145-156): survey-based VKT (central) vs the World Bank's bias-adjusted activity set (Table 21.6)
+s['A145'] = 'Vehicle-activity sensitivity on energy (2060 Scenario B): survey-based VKT (central) vs World Bank bias-adjusted activity (Cervigni et al. 2013, Table 21.6)'
+for j, h in enumerate(['Vehicle category', 'Central VKT (km/yr)', 'Private-car VKT 17,000 km only', 'Table 21.6 activity, all classes']): s[f'{L(1+j)}146'] = h
+WB216 = [7000, 17000, 30000, 33500, 30000, 45000]
+for i, name in enumerate(['Motorcycle', 'Private car', 'Light commercial', 'Heavy goods', 'Light bus', 'Coach']):
+    r = 147 + i; s[f'A{r}'] = name; s[f'B{r}'] = f'=Assumptions!$B${6+i}'; s[f'C{r}'] = f'=Assumptions!$B${6+i}' if i != 1 else '=17000'; s[f'D{r}'] = WB216[i]
+for j, h in enumerate(['Result', 'Central', 'Private-car VKT 17,000 km', 'Table 21.6 activity, all classes']): s[f'{L(1+j)}153'] = h
+s['A154'] = 'At-wall EV charging demand 2060 (TWh/yr)'
+s['A155'] = 'Change vs central'
+s['A156'] = 'Dispatched generation at the 2060 load factor (GW)'
+s['A157'] = 'Dedicated private-car Level 1 socket headroom (x)'
+for col in 'BCD':
+    s[f'{col}154'] = f'=SUMPRODUCT($B$4:$B$9,$B$10:$B$15,{col}147:{col}152,Assumptions!$C$6:$C$11)*1000000*Assumptions!$B$61/1000000000'
+    s[f'{col}155'] = f'={col}154/$B$154-1'
+    s[f'{col}156'] = f'={col}154*Assumptions!$B$59*1000/8760/Assumptions!$B$60'
+    s[f'{col}157'] = f"='Delivery check'!$B$36/({col}148*Assumptions!$C$7*Assumptions!$B$61)"
+s['A159'] = 'At-wall demand 2060 with HGV battery-electric share 20% instead of 80% (TWh/yr)'; s['B159'] = '=B154-$B$7*1000000*($B$13-0.2)*Assumptions!$B$9*Assumptions!$C$9*Assumptions!$B$61/1000000000'
+s['A160'] = 'Dispatched generation at the 2060 load factor, HGV share 20% (GW)'; s['B160'] = '=B159*Assumptions!$B$59*1000/8760/Assumptions!$B$60'
+s['A158'] = ('Note: charger counts and CAPEX are unchanged by construction (fixed EVs-per-charger ratios); the activity set changes energy, dispatched '
+             'generation and throughput headroom only. Table 21.6 reduces private-car activity to offset under-representation of little-used vehicles '
+             'in the survey and balances other classes against Lagos UITP/UATP data and fuel sales.')
 
 # ---------------------------------------------------------------- Composition sensitivity --------------------------
 co = sheet('Composition sensitivity')
