@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 WB = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / 'workbook' / 'Nigeria_EV_Charging_Master_R2.xlsx'
 # Layout of the authoritative workbook (row/column positions used when reading it back)
 lay = {'FP0': 18, 'SHARE_ROW': 72, 'CLASS_HDR': {'A': 75, 'B': 130, 'C': 185}, 'RES0': 4, 'R60': 39,
-       'SENS_LOW_ROWS': [100, 102, 104, 106, 108, 110, 112, 114, 132], 'SENS_BASE': 'B77', 'MC0': 118}
+       'SENS_LOW_ROWS': [100, 102, 104, 106, 108, 110, 112, 114, 116, 132], 'SENS_BASE': 'B77', 'MC0': 118}
 wb = load_workbook(WB, data_only=True); wf = load_workbook(WB)  # cached values / formulas
 a = wb['Assumptions']; gp = wb['GDP and Population']
 TOL = 1e-6; fails = []; nchecks = 0
@@ -158,7 +158,8 @@ def gamma_refit(fac):
     return f60 / fleet['B'][2060]
 sh_lo = [1 / (1 + np.exp(-KK[i] * (2060 - (T50[i] - 5)))) for i in range(6)]; sh_hi = [1 / (1 + np.exp(-KK[i] * (2060 - (T50[i] + 5)))) for i in range(6)]   # row 106 = -5 yr (earlier), row 107 = +5 yr (later)
 perts = [(tcap_pert(fleet_f=gamma_refit(.75)), tcap_pert(fleet_f=gamma_refit(1.25))), (tcap_pert(capex_f=.7), tcap_pert(capex_f=1.3)), (tcap_pert(grid_f=.5), tcap_pert(grid_f=1.5)),
-         (tcap_pert(sh=sh_lo), tcap_pert(sh=sh_hi)), (tcap_pert(dc_f=.5), tcap_pert(dc_f=1.5)), (tcap_pert(home_f=.5), tcap_pert(home_f=1.5)), (base_t, base_t), (base_t, base_t)]
+         (tcap_pert(sh=sh_lo), tcap_pert(sh=sh_hi)), (tcap_pert(dc_f=.5), tcap_pert(dc_f=1.5)), (tcap_pert(home_f=.5), tcap_pert(home_f=1.5)), (base_t, base_t), (base_t, base_t),
+         (tcap_pert(sh=[evshare(i, 2060) if i != 3 else .2 for i in range(6)]), tcap_pert(sh=[evshare(i, 2060) if i != 3 else .95 for i in range(6)]))]
 for (lo, hi), r in zip(perts, lay['SENS_LOW_ROWS']):
     chk(f'sens row {r} low', lo - base_t, sn.cell(row=r, column=4).value, 1e-4); chk(f'sens row {r} high', hi - base_t, sn.cell(row=r + 1, column=4).value, 1e-4)
 if len(lay['SENS_LOW_ROWS']) > len(perts):
@@ -167,6 +168,16 @@ if len(lay['SENS_LOW_ROWS']) > len(perts):
     chk('coincidence sensitivity baseline', base_t, sn.cell(row=r, column=3).value, 1e-5)
     chk('coincidence sensitivity 1.00', no_coinc, sn.cell(row=r + 1, column=3).value, 1e-5)
 
+# Vehicle-activity sensitivity on energy (rows 154-157)
+LF60 = lp['B32'].value
+def twh_of(v): return sum(rb['n'][i] * v[i] * KWH[i] * LOSS for i in range(6)) / 1e9
+for col, v in (('B', VKT), ('C', [x if i != 1 else 17000 for i, x in enumerate(VKT)]), ('D', [7000, 17000, 30000, 33500, 30000, 45000])):
+    chk(f'activity sens {col} TWh', twh_of(v), sn[f'{col}154'].value, 1e-6)
+    chk(f'activity sens {col} GW', twh_of(v) * GROSS * 1000 / 8760 / LF60, sn[f'{col}156'].value, 1e-6)
+    chk(f'activity sens {col} socket', KW['l1'] * 8760 * UTIL[0] / (v[1] * KWH[1] * LOSS), sn[f'{col}157'].value, 1e-6)
+
+hgv20 = twh_of(VKT) - rb['n'][3] * (1 - .2 / evshare(3, 2060)) * VKT[3] * KWH[3] * LOSS / 1e9
+chk('HGV 20% TWh', hgv20, sn['B159'].value, 1e-6); chk('HGV 20% GW', hgv20 * GROSS * 1000 / 8760 / LF60, sn['B160'].value, 1e-6)
 # Full-electrification normalization check (toggle-independent).
 full_n = [rb['fleet'] * shares[i] for i in range(6)]
 chk('100% EV stock equals fleet', sum(full_n), rb['fleet'], 1e-12)

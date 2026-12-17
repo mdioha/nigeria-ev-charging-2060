@@ -19,7 +19,7 @@ if wb['Summary 2060']['B4'].value is None:
 fp, asm, sens, lp, dc = wb['Fleet projections'], wb['Assumptions'], wb['Sensitivity'], wb['Load profile'], wb['Delivery check']
 R = {s: wb[f'Results Scenario {s}'] for s in 'ABC'}
 FP0, RES0, R60 = 18, 4, 39; CLASS_HDR = {'A': 75, 'B': 130, 'C': 185}
-SENS_LOW_ROWS = [100, 102, 104, 106, 108, 110, 112, 114, 132]; MC_ROWS = range(120, 126); SENS_BASE = 'B77'
+SENS_LOW_ROWS = [100, 102, 104, 106, 108, 110, 112, 114, 116, 132]; MC_ROWS = range(120, 126); SENS_BASE = 'B77'
 def fpr(y): return FP0 + (y - 2010)
 def fleet(s): return np.array([fp.cell(row=fpr(y), column={'A': 3, 'B': 4, 'C': 5}[s]).value for y in YEARS], float)
 def cls_stock(s):

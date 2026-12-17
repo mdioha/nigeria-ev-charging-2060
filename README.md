@@ -58,6 +58,16 @@ licence.
 
 ## Change log
 
+**16 December 2026 (R2.2).** Two one-way sensitivities added to the `Sensitivity` sheet, both prompted by an independent audit;
+central case, tables and Monte Carlo unchanged.
+* Rows 116–117: HGV battery-electric share in 2060 (20% = ETP 2.0 update hydrogen-dominated heavy trucking; 95% = parity with
+  light-duty classes; central 80%). Now the largest bar in Figure 10 (−USD 200.0 bn / +USD 49.9 bn).
+* Rows 145–160: vehicle-activity sensitivity on energy — private-car VKT 17,000 km/yr (Cervigni et al. 2013, Table 21.6
+  bias-adjusted value) and the full Table 21.6 activity set; at-wall demand 428 / 434 TWh vs 560 TWh central; plus the energy
+  effect of the 20% HGV case (397 TWh). Charger counts and CAPEX unchanged by construction.
+* `validate_model.py` reproduces all new cells (2,843 checks, 0 failures); `common.py` adds row 116 to the tornado.
+
+
 **15 December 2026 (second revision, R2.1).** Workbook and code updated together; no headline result changes.
 * `Delivery check`: battery-swap deliverable energy is now expressed on the at-wall basis (× `Assumptions!B61`), making it
   comparable with assigned at-wall energy (Scenario B swap headroom 5.22 → 5.69); a class-level private-car Level 1 socket
