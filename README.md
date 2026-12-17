@@ -14,6 +14,7 @@ figure in the paper can be regenerated from this repository.
 | `code/monte_carlo.py` | The surrogate Monte Carlo analysis of Section 4.6 (5,000 draws, seed 42). Writes `outputs/monte_carlo_draws.csv` and `outputs/monte_carlo_summary.csv`. |
 | `code/figures/fig01_…py` – `fig11_…py` | One standalone script per figure in the paper; `common.py` holds the shared workbook access. |
 | `code/data_vintage_sensitivity.py`, `code/Gompertz_Fit.py` | Sensitivity of the central case to GDP/population data vintage; nonlinear cross-check of the Gompertz fit. |
+| `code/income_growth_sensitivity.py` | Scenario B 2060 with a different real GDP-per-capita growth rate (default 1.3%/yr): copies and recalculates the workbook with LibreOffice; the master is not modified. |
 | `raw_data/` | Input extracts with sources and retrieval dates; the authoritative workbook used for verification. |
 | `workbook/` | The rebuilt (and recalculated) supplementary workbook. |
 | `figures/` | Figures 1–11 (PNG 300 dpi and SVG), identical to the figures embedded in the manuscript. |
@@ -59,7 +60,23 @@ licence.
 
 ## Change log
 
-**17 December 2026 (R2.3).** Mix-consistent load factors for the sensitivity cases, and terminology; central case, tables
+**16 December 2026 (R2.4).** Documentation and source-note corrections from a further audit pass; no model result changes
+(verify 0 differences, validator 3,009 checks / 0 failures, Monte Carlo unchanged).
+* `Validation` A7:A8: the intermediate NBS estimates (Q3 2017, Q1 2018) are placed on the model's time axis proportionally
+  between the Q1 2017 and Q4 2018 anchors (2/7 and 4/7), so the four quarterly points are in chronological order; comparators
+  D7:F8 re-interpolated; note in G7. Figure 1 uses the same positions.
+* Figure 3 legend states that t50 and k are rounded (exact values in `Assumptions` B16:C21).
+* `Assumptions` notes: F6, F8, F9, F11 (VKT sources are Cervigni et al. 2013 Table 21.5; unsupported light-freight link
+  removed; coach intensity labelled as an assumed value), C55 (within-category diversity, before the 0.90 factor), C88 (B6
+  depends on D6), C89 (tricycle value is a commercial-duty proxy), C92 (rescaling changes the 50% crossing year), F47
+  (income growth not varied in the one-at-a-time analysis; see below).
+* `raw_data/parameter_dictionary.csv`: energy intensities described as battery-side, author-selected values; diversity
+  factors as within-category shares; depot ratio as transferred from the ICCT light-duty treatment (2 or 3 vehicles per
+  port gives USD 489.6 / 374.9 bn); gamma comparators corrected (Dargay earlier specification; Wu et al. 2014).
+* New `code/income_growth_sensitivity.py`: 1.3%/yr real GDP-per-capita growth gives 60.3 M vehicles, 325 TWh and USD 243.9
+  bn in Scenario B 2060 (reported in Section 4.6).
+
+**16 December 2026 (R2.3).** Mix-consistent load factors for the sensitivity cases, and terminology; central case, tables
 and Monte Carlo unchanged.
 * `Sensitivity` rows 163–206: for each activity/technology case (central; private-car VKT 17,000 km; full Table 21.6 set;
   HGV share 20%; HGV share 95%) the class energies are mapped to the five charging segments exactly as in `Load profile`

@@ -138,9 +138,11 @@ va = sheet('Validation')
 for r, y in zip(range(5, 12), (2010, 2017, 2018, 2018, 2018, 2020, 2023)):          # anchor/estimate points (values are static inputs)
     va[f'D{r}'] = f"={FP}!J{fp_row(y)}"; va[f'E{r}'] = f'=IF(D{r}="","",D{r}/B{r})'; va[f'F{r}'] = f"={FP}!D{fp_row(y)}"
 # quarter-dated NBS anchors (Q3 2017, Q1 2018): comparators interpolated linearly between annual model values
-va['D7'] = f"=0.25*{FP}!J{fp_row(2017)}+0.75*{FP}!J{fp_row(2018)}"; va['F7'] = f"=0.25*{FP}!D{fp_row(2017)}+0.75*{FP}!D{fp_row(2018)}"
-va['D8'] = f"=0.75*{FP}!J{fp_row(2018)}+0.25*{FP}!J{fp_row(2019)}"; va['F8'] = f"=0.75*{FP}!D{fp_row(2018)}+0.25*{FP}!D{fp_row(2019)}"
-va['G7'] = 'Comparators linearly interpolated between annual model values for quarter-dated anchors.'
+va['D7'] = f"=(5/7)*{FP}!J{fp_row(2017)}+(2/7)*{FP}!J{fp_row(2018)}"; va['F7'] = f"=(5/7)*{FP}!D{fp_row(2017)}+(2/7)*{FP}!D{fp_row(2018)}"
+va['D8'] = f"=(3/7)*{FP}!J{fp_row(2017)}+(4/7)*{FP}!J{fp_row(2018)}"; va['F8'] = f"=(3/7)*{FP}!D{fp_row(2017)}+(4/7)*{FP}!D{fp_row(2018)}"
+va['G7'] = ('Time axis: the model assigns the NBS Q1 2017 and Q4 2018 estimates to its 2017 and 2018 annual values; the intermediate '
+            'Q3 2017 and Q1 2018 estimates are placed proportionally between them (2/7 and 4/7 of the seven-quarter interval), and '
+            'the comparators are linearly interpolated at those positions.')
 va['B13'] = f"={FP}!B11"; va['B14'] = f"={FP}!B12"
 for k, col in enumerate('CDE'):
     va[f'B{17+k}'] = f"={FP}!{col}{fp_row(2060)}"; va[f'C{17+k}'] = f"=B{17+k}*1000/{GP}!D55"
