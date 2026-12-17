@@ -62,7 +62,8 @@ licence.
 
 **16 December 2026 (R2.5).** Wording only; no value changes. Scenarios A and C are labelled high-growth and low-growth
 scenarios rather than upper and lower bounds (Figure 4 legend, `Fleet projections` A2/C17/E17, `Validation` A2/A17/A19, README);
-`Validation` A2 note corrected to ~15.3 M vehicles in 2018 (matching D9).
+`Validation` A2 note corrected to ~15.3 M vehicles in 2018 (matching D9). Notes `Assumptions` A58, A59, C53, C64, C65 and
+`Sensitivity` A158, H100 reworded (gross managed EV peak terminology; no unsupported "conservative" claims).
 
 **16 December 2026 (R2.4).** Documentation and source-note corrections from a further audit pass; no model result changes
 (verify 0 differences, validator 3,009 checks / 0 failures, Monte Carlo unchanged).

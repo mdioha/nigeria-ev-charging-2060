@@ -362,8 +362,8 @@ s['A206'] = 'Gross managed EV peak = TWh x Assumptions!B59 x 1000 / 8760 / LF (G
 for col, _, _ in CASES:
     s[f'{col}205'] = f'=AVERAGE({col}181:{col}204)/MAX({col}181:{col}204)'
     s[f'{col}206'] = f'={col}171*Assumptions!$B$59*1000/8760/{col}205'
-s['A158'] = ('Note: charger counts and CAPEX are unchanged by construction (fixed EVs-per-charger ratios); the activity set changes energy, dispatched '
-             'generation and throughput headroom only. Table 21.6 reduces private-car activity to offset under-representation of little-used vehicles '
+s['A158'] = ('Note: charger counts and CAPEX are unchanged by construction (fixed EVs-per-charger ratios); the activity set changes energy, the gross '
+             'managed EV peak and throughput headroom only. Table 21.6 reduces private-car activity to offset under-representation of little-used vehicles '
              'in the survey and balances other classes against Lagos UITP/UATP data and fuel sales.')
 
 # ---------------------------------------------------------------- Composition sensitivity --------------------------
