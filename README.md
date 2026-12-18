@@ -18,7 +18,7 @@ figure in the paper can be regenerated from this repository.
 | `raw_data/` | Input extracts with sources and retrieval dates; the authoritative workbook used for verification. |
 | `workbook/` | The rebuilt (and recalculated) supplementary workbook. |
 | `figures/` | Figures 1–11 (PNG 300 dpi and SVG), identical to the figures embedded in the manuscript. |
-| `CITATION.cff`, `SHA256SUMS.txt` | Citation metadata; SHA-256 checksums of every tracked file at the pinned commit. |
+| `CITATION.cff`, `SHA256SUMS.txt` | Citation metadata; SHA-256 checksums of every tracked file in this version of the repository. |
 
 ## Reproduce everything
 
@@ -59,6 +59,11 @@ and type). Source data remain subject to their publishers' terms; the code in th
 licence.
 
 ## Change log
+
+**17 December 2026 (R2.7).** Figure 3 only; no model or value changes. The calibration-target line and its ETP note, and
+the legend title, are removed from Figure 3 (`code/figures/fig03_ev_scurves.py`); the legend still gives rounded t50 and
+k values (exact values in `Assumptions` B16:C21). The regenerated `figures/fig3_ev_scurves.png` is the figure submitted
+with the article.
 
 **16 December 2026 (R2.5).** Wording only; no value changes. Scenarios A and C are labelled high-growth and low-growth
 scenarios rather than upper and lower bounds (Figure 4 legend, `Fleet projections` A2/C17/E17, `Validation` A2/A17/A19, README);
